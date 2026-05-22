@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Josh — Strength Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #171717;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --gold: #e8c84a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --success: #4ade80;
+    --warn: #f97316;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 20px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    padding: 14px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 72px;
+    z-index: 99;
+  }
+
+  .controls-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    width: 100%;
+    margin-bottom: -2px;
+  }
+
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 5px 13px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+
+  .pill:hover { border-color: var(--text); color: var(--text); }
+  .pill.active { border-color: var(--gold); color: var(--gold); background: rgba(232,200,74,0.08); }
+
+  /* PHASE BANNER */
+  .phase-banner {
+    margin: 14px 20px 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .phase-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    padding: 4px 11px;
+    border-radius: 6px;
+    white-space: nowrap;
+    background: rgba(232,200,74,0.12);
+    color: var(--gold);
+    border: 1px solid rgba(232,200,74,0.25);
+  }
+
+  .phase-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .phase-desc strong { color: var(--text); }
+
+  /* EXERCISE CARDS — mobile-first stacked layout */
+  .exercise-list {
+    margin: 14px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ex-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .ex-card:hover { border-color: #3a3a3a; }
+
+  .ex-card.skipped { opacity: 0.4; }
+
+  .ex-header {
+    padding: 13px 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ex-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .ex-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .ex-sets-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .ex-body {
+    padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ex-targets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .target-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(232,200,74,0.1);
+    color: var(--gold);
+    border: 1px solid rgba(232,200,74,0.2);
+  }
+
+  .ex-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .ex-flag {
+    font-size: 0.72rem;
+    color: var(--warn);
+  }
+
+  /* LOG ROW */
+  .log-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+
+  .log-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .log-inputs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .log-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 5px 0;
+    width: 58px;
+    text-align: center;
+    transition: border-color 0.15s;
+  }
+
+  .log-input:focus { outline: none; border-color: var(--gold); }
+  .log-input::placeholder { color: var(--border); }
+
+  .log-input:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* RPE */
+  .rpe-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .rpe-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .rpe-btns { display: flex; gap: 4px; }
+
+  .rpe-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .rpe-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .rpe-btn.selected { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 500; }
+
+  /* SAVE */
+  .save-row {
+    margin: 16px 20px 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.73rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--gold); color: #000; font-weight: 500; }
+  .btn-primary:hover { background: #f0d060; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+  .save-confirm {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.73rem;
+    color: var(--success);
+    display: none;
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    margin: 14px 20px 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  /* PROGRESSION */
+  .prog-section {
+    margin: 16px 20px 0;
+  }
+
+  .prog-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .prog-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .prog-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+  .prog-card ul li {
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.45;
+  }
+
+  .prog-card ul li::before { content: '→'; position: absolute; left: 0; color: var(--border); }
+  .prog-card ul li strong { color: var(--text); }
+
+  /* HISTORY */
+  .history-section { margin: 20px 20px 0; }
+  .history-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .history-empty { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  .history-log { display: flex; flex-direction: column; gap: 8px; }
+
+  .history-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .history-entry .h-date { color: var(--text); margin-bottom: 5px; font-size: 0.78rem; }
+  .history-entry .h-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .history-entry .h-ex { color: var(--muted); }
+  .history-entry .h-weight { color: var(--gold); }
+
+  .vol-bar-wrap { margin-top: 6px; }
+  .vol-bar-bg { background: var(--border); border-radius: 4px; height: 4px; width: 100%; }
+  .vol-bar { background: var(--gold); border-radius: 4px; height: 4px; transition: width 0.4s; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>JOSH — GYM LOG</h1>
+  <div class="header-sub">6-Week Strength &amp; Hypertrophy · Recovery-Aware · 3×/week</div>
+</header>
+
+<div class="controls">
+  <div class="controls-label">Week</div>
+  <div class="pill-group" id="week-pills"></div>
+  <div class="controls-label" style="margin-top:6px;">Session</div>
+  <div class="pill-group" id="day-pills">
+    <button class="pill active" onclick="setDay(1,this)">Day A</button>
+    <button class="pill" onclick="setDay(2,this)">Day B</button>
+    <button class="pill" onclick="setDay(3,this)">Day C</button>
+  </div>
+</div>
+
+<div class="phase-banner" id="phase-banner"></div>
+
+<div class="stats-strip" id="stats-strip">
+  <div class="stat-card"><div class="stat-val" id="stat-sessions">0</div><div class="stat-label">Sessions Logged</div></div>
+  <div class="stat-card"><div class="stat-val" id="stat-vol">0</div><div class="stat-label">Total Vol (lbs)</div></div>
+  <div class="stat-card"><div class="stat-val" id="stat-week">W1</div><div class="stat-label">Current Week</div></div>
+</div>
+
+<div class="exercise-list" id="exercise-list"></div>
+
+<div class="save-row">
+  <button class="btn btn-primary" onclick="saveSession()">Save Session</button>
+  <button class="btn btn-ghost" onclick="clearLog()">Clear</button>
+  <span class="save-confirm" id="save-confirm">✓ Saved</span>
+</div>
+
+<div class="prog-section">
+  <h2>Progression Rules</h2>
+  <div class="prog-card">
+    <ul>
+      <li><strong>Weeks 1–2 (Foundation):</strong> Straight sets at target weight. Don't go to failure. Build the movement patterns.</li>
+      <li><strong>Weeks 3–4 (Load):</strong> Push to top of rep range. Hit all sets clean? Add 5–10 lbs next session.</li>
+      <li><strong>Weeks 5–6 (Overload):</strong> Big lifts move to 4 sets. Shoulder and chest stay at 3×.</li>
+      <li><strong>Rows &amp; Pulldowns:</strong> Add 3-sec slow return from week 3. More muscle, less joint load.</li>
+      <li><strong>Chest &amp; Shoulder Press:</strong> Seat position 3. Stop immediately if left shoulder flares.</li>
+      <li><strong>Bicep Curl:</strong> Reintroduces week 3 if pain-free. Neutral/hammer grip, feather-light to start.</li>
+      <li><strong>RPE guide:</strong> 6 = easy, 7 = working, 8 = challenging, 9 = near max, 10 = failure.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="history-section">
+  <h2>Session History</h2>
+  <div id="history-log" class="history-log">
+    <div class="history-empty">No sessions saved yet.</div>
+  </div>
+</div>
+
+<script>
+const phases = [
+  { weeks:[1,2], label:'PHASE 1 · Foundation', desc:'<strong>Build the groove.</strong> Straight sets, no failure. Log every weight — this is your baseline.' },
+  { weeks:[3,4], label:'PHASE 2 · Load',       desc:'<strong>Push rep ranges.</strong> Hit all sets cleanly? Add 5–10 lbs next session. Slow eccentrics on rows and pulldowns.' },
+  { weeks:[5,6], label:'PHASE 3 · Overload',   desc:'<strong>4 sets on big lifts.</strong> Leg press, leg curl, leg extension, rows → 4×. Shoulder and chest stay 3× to protect the hardware.' },
+];
+
+const exercises = [
+  {
+    name: 'Leg Press',
+    tag: 'Strength + Size',
+    note: '4 sets in Phase 3. Full depth, controlled descent.',
+    flag: null,
+    sets: { 1:'3×8–10', 2:'3×8–10', 3:'4×8–10', 4:'4×8–10', 5:'4×8–10', 6:'4×8–10' },
+    weights: { 1:[300,305,310], 2:[300,305,310], 3:[305,310,315], 4:[305,310,315], 5:[310,315,320], 6:[315,320,325] },
+    skip: false,
+  },
+  {
+    name: 'Lat Pulldown',
+    tag: 'Strength + Size',
+    note: '3-sec slow return from week 3. Pull to upper chest, squeeze at bottom.',
+    flag: null,
+    sets: { 1:'3×8–10', 2:'3×8–10', 3:'3×8–10', 4:'3×8–10', 5:'3×8–10', 6:'3×8–10' },
+    weights: { 1:[110,110,110], 2:[110,110,110], 3:[110,115,115], 4:[115,115,115], 5:[115,120,120], 6:[120,120,120] },
+    skip: false,
+  },
+  {
+    name: 'Seated Leg Curl',
+    tag: 'Hypertrophy',
+    note: '4 sets in Phase 3. Squeeze hard at contraction.',
+    flag: null,
+    sets: { 1:'3×10–12', 2:'3×10–12', 3:'4×10–12', 4:'4×10–12', 5:'4×10–12', 6:'4×10–12' },
+    weights: { 1:[200,200,205], 2:[200,205,205], 3:[205,205,210], 4:[205,210,210], 5:[210,210,215], 6:[210,215,215] },
+    skip: false,
+  },
+  {
+    name: 'Chest Press',
+    tag: 'Hypertrophy',
+    note: 'Seat position 3. Controlled press, full range.',
+    flag: '⚠ Stop if left shoulder flares. Do not push through pain.',
+    sets: { 1:'3×10–12', 2:'3×10–12', 3:'3×10–12', 4:'3×10–12', 5:'3×10–12', 6:'3×10–12' },
+    weights: { 1:[105,105,105], 2:[105,105,105], 3:[105,110,110], 4:[110,110,110], 5:[110,110,115], 6:[110,115,115] },
+    skip: false,
+  },
+  {
+    name: 'Seated Leg Extension',
+    tag: 'Hypertrophy',
+    note: '4 sets in Phase 3. Slow eccentric on the way down.',
+    flag: null,
+    sets: { 1:'3×10–15', 2:'3×10–15', 3:'4×10–15', 4:'4×10–15', 5:'4×10–15', 6:'4×10–15' },
+    weights: { 1:[200,200,205], 2:[200,205,205], 3:[205,205,210], 4:[205,210,210], 5:[210,210,215], 6:[210,215,215] },
+    skip: false,
+  },
+  {
+    name: 'Shoulder Press',
+    tag: 'Hypertrophy',
+    note: 'Keep weight conservative. Watch left side throughout.',
+    flag: null,
+    sets: { 1:'3×10–12', 2:'3×10–12', 3:'3×10–12', 4:'3×10–12', 5:'3×10–12', 6:'3×10–12' },
+    weights: { 1:[100,100,100], 2:[100,100,100], 3:[100,100,105], 4:[100,105,105], 5:[105,105,105], 6:[105,105,110] },
+    skip: false,
+  },
+  {
+    name: 'Seated Row',
+    tag: 'Strength + Size',
+    note: '4 sets Phase 3. Drive elbows back, hold 1 sec at contraction.',
+    flag: null,
+    sets: { 1:'3×8–10', 2:'3×8–10', 3:'4×8–10', 4:'4×8–10', 5:'4×8–10', 6:'4×8–10' },
+    weights: { 1:[110,110,110], 2:[110,110,110], 3:[110,115,115], 4:[115,115,115], 5:[115,120,120], 6:[120,120,120] },
+    skip: false,
+  },
+  {
+    name: 'Tricep Extension',
+    tag: 'Hypertrophy',
+    note: 'Full extension. Controlled squeeze at lockout.',
+    flag: null,
+    sets: { 1:'3×10–15', 2:'3×10–15', 3:'3×10–15', 4:'3×10–15', 5:'3×10–15', 6:'3×10–15' },
+    weights: { 1:[150,150,155], 2:[150,155,155], 3:[155,155,160], 4:[155,160,160], 5:[160,160,165], 6:[160,165,165] },
+    skip: false,
+  },
+  {
+    name: 'Calf Press',
+    tag: 'Endurance',
+    note: 'Slow eccentric every rep. Calves grow with high reps and time under tension.',
+    flag: null,
+    sets: { 1:'3×15–20', 2:'3×15–20', 3:'3×15–20', 4:'3×15–20', 5:'3×15–20', 6:'3×15–20' },
+    weights: { 1:[235,235,235], 2:[235,235,240], 3:[240,240,240], 4:[240,240,245], 5:[245,245,245], 6:[245,245,250] },
+    skip: false,
+  },
+  {
+    name: 'Bicep Curl (machine)',
+    tag: 'Hypertrophy',
+    note: 'Neutral or hammer grip only. Light weight, full range. Reintroduces week 3.',
+    flag: '⚠ Skip entirely if painful. Rows and pulldowns are covering biceps.',
+    sets: { 1:'—', 2:'—', 3:'2×12–15', 4:'2×12–15', 5:'3×12–15', 6:'3×12–15' },
+    weights: { 1:[0,0], 2:[0,0], 3:[40,45], 4:[45,45], 5:[45,50], 6:[50,50] },
+    skip: true,
+  },
+];
+
+let currentWeek = 1;
+let currentDay = 1;
+const rpeState = {};
+
+function init() {
+  const wp = document.getElementById('week-pills');
+  for (let w = 1; w <= 6; w++) {
+    const b = document.createElement('button');
+    b.className = 'pill' + (w === 1 ? ' active' : '');
+    b.textContent = `Week ${w}`;
+    b.onclick = () => setWeek(w, b);
+    wp.appendChild(b);
+  }
+  render();
+  renderHistory();
+  updateStats();
+}
+
+function setWeek(w, btn) {
+  currentWeek = w;
+  document.querySelectorAll('#week-pills .pill').forEach(b => b.className = 'pill');
+  btn.className = 'pill active';
+  document.getElementById('stat-week').textContent = `W${w}`;
+  render();
+}
+
+function setDay(d, btn) {
+  currentDay = d;
+  document.querySelectorAll('#day-pills .pill').forEach(b => b.className = 'pill');
+  btn.className = 'pill active';
+  render();
+}
+
+function getPhase(w) {
+  return phases.find(p => p.weeks.includes(w)) || phases[0];
+}
+
+function render() {
+  const phase = getPhase(currentWeek);
+  document.getElementById('phase-banner').innerHTML = `
+    <span class="phase-badge">${phase.label}</span>
+    <span class="phase-desc">${phase.desc}</span>
+  `;
+
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+
+  exercises.forEach((ex, idx) => {
+    const isSkipped = ex.skip && currentWeek <= 2;
+    const wts = ex.weights[currentWeek] || [];
+    const setsLabel = ex.sets[currentWeek] || '—';
+    const numSets = wts.filter(w => w > 0).length;
+
+    const card = document.createElement('div');
+    card.className = 'ex-card' + (isSkipped ? ' skipped' : '');
+
+    const targetChips = wts.filter(w => w > 0).map(w => `<span class="target-chip">${w} lbs</span>`).join('');
+    const skippedMsg = isSkipped ? `<span class="target-chip" style="opacity:0.5">Begins week 3</span>` : '';
+
+    // Log inputs — one per set
+    const logInputs = !isSkipped
+      ? Array.from({length: numSets || 3}, (_, i) =>
+          `<input class="log-input" id="log-${idx}-${i}" placeholder="${wts[i] || '—'}" type="number" min="0" step="5">`
+        ).join('')
+      : '';
+
+    // RPE buttons
+    const rpeKey = `${currentWeek}-${currentDay}-${idx}`;
+    const selectedRpe = rpeState[rpeKey] || null;
+    const rpeBtns = [6,7,8,9,10].map(r =>
+      `<button class="rpe-btn${selectedRpe === r ? ' selected' : ''}" onclick="setRpe(${idx},'${rpeKey}',${r},this)">${r}</button>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="ex-header">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-tag">${ex.tag}${isSkipped ? ' · SKIPPED THIS PHASE' : ''}</div>
+        </div>
+        <div class="ex-sets-badge">${setsLabel}</div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-targets">${targetChips || skippedMsg}</div>
+        ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ''}
+        ${ex.flag ? `<div class="ex-flag">${ex.flag}</div>` : ''}
+        ${!isSkipped ? `
+        <div class="log-row">
+          <span class="log-label">Actual</span>
+          <div class="log-inputs">${logInputs}</div>
+        </div>
+        <div class="rpe-row">
+          <span class="rpe-label">RPE</span>
+          <div class="rpe-btns">${rpeBtns}</div>
+        </div>` : ''}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function setRpe(idx, key, val, btn) {
+  rpeState[key] = val;
+  const card = btn.closest('.ex-card');
+  card.querySelectorAll('.rpe-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function saveSession() {
+  const logs = {};
+  let totalVol = 0;
+
+  exercises.forEach((ex, idx) => {
+    const wts = ex.weights[currentWeek] || [];
+    const numSets = wts.filter(w => w > 0).length || 3;
+    const vals = [];
+    for (let i = 0; i < numSets; i++) {
+      const el = document.getElementById(`log-${idx}-${i}`);
+      if (el && el.value) {
+        vals.push(Number(el.value));
+        // rough volume: weight × avg reps midpoint
+        const repMid = 10;
+        totalVol += Number(el.value) * repMid;
+      }
+    }
+    const rpeKey = `${currentWeek}-${currentDay}-${idx}`;
+    if (vals.length) logs[ex.name] = { weights: vals, rpe: rpeState[rpeKey] || null };
+  });
+
+  const history = JSON.parse(localStorage.getItem('joshGym') || '[]');
+  history.unshift({
+    date: new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+    week: currentWeek,
+    day: currentDay,
+    logs,
+    totalVol,
+  });
+  localStorage.setItem('joshGym', JSON.stringify(history.slice(0, 40)));
+
+  const conf = document.getElementById('save-confirm');
+  conf.style.display = 'inline';
+  setTimeout(() => conf.style.display = 'none', 2500);
+  renderHistory();
+  updateStats();
+}
+
+function clearLog() {
+  exercises.forEach((_, idx) => {
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`log-${idx}-${i}`);
+      if (el) el.value = '';
+    }
+  });
+}
+
+function updateStats() {
+  const history = JSON.parse(localStorage.getItem('joshGym') || '[]');
+  document.getElementById('stat-sessions').textContent = history.length;
+  const totalVol = history.reduce((s, h) => s + (h.totalVol || 0), 0);
+  document.getElementById('stat-vol').textContent = totalVol > 999
+    ? (totalVol / 1000).toFixed(1) + 'k'
+    : totalVol;
+}
+
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('joshGym') || '[]');
+  const container = document.getElementById('history-log');
+  if (!history.length) {
+    container.innerHTML = '<div class="history-empty">No sessions saved yet. Hit Save after your workout.</div>';
+    return;
+  }
+
+  const maxVol = Math.max(...history.map(h => h.totalVol || 0), 1);
+
+  container.innerHTML = history.map(h => {
+    const rows = Object.entries(h.logs || {}).map(([name, data]) => {
+      const wStr = data.weights ? data.weights.join(' / ') + ' lbs' : '';
+      const rpeStr = data.rpe ? ` · RPE ${data.rpe}` : '';
+      return `<div class="h-row"><span class="h-ex">${name.split(' ')[0]}</span><span class="h-weight">${wStr}${rpeStr}</span></div>`;
+    }).join('');
+
+    const pct = Math.round(((h.totalVol || 0) / maxVol) * 100);
+
+    return `<div class="history-entry">
+      <div class="h-date">Week ${h.week} · Day ${h.day} — ${h.date}</div>
+      ${rows || '<div style="color:var(--muted);font-size:0.72rem">No weights logged</div>'}
+      ${h.totalVol ? `<div class="vol-bar-wrap" style="margin-top:8px">
+        <div style="font-size:0.62rem;color:var(--muted);margin-bottom:4px">Est. volume: ~${h.totalVol.toLocaleString()} lbs</div>
+        <div class="vol-bar-bg"><div class="vol-bar" style="width:${pct}%"></div></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
